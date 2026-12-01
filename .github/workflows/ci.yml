@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        peer: ['1.6.0', 'latest-1.6', 'latest-1.7', 'beta-1.8']
+        peer: ["1.6.0", "latest-1.6", "latest-1.7", "beta-1.8"]
     env:
       PEER: ${{ matrix.peer }}
     steps:

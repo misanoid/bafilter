@@ -20,7 +20,7 @@ export const auth = betterAuth({
         "/organization/invite-member": false,
         "/my-plugin/subscribe": { field: "contact.email", intent: "custom" },
         "/my-plugin/lookup": {
-          field: ({ query }) => typeof query.email === "string" ? query.email : undefined,
+          field: ({ query }) => (typeof query.email === "string" ? query.email : undefined),
         },
       },
     }),
@@ -62,17 +62,17 @@ emailFilter({
 
 This admits `alice@company.com`, `alice@eu.team.company.com`, and the listed contractor to the remaining checks. The blocklist still rejects `disabled@company.com`. An unlisted address receives `EMAIL_NOT_ALLOWLISTED`. An empty or omitted list in this mode rejects every valid address. The same rule applies to email writes covered by the database hooks, including OAuth signup. With `existingUsers: "skip"`, only an address that a user already has is exempt on update.
 
-| Option | Behavior |
-| --- | --- |
-| `allowlist`, `blocklist` | Arrays of exact email addresses or domain names. Domain rules also match subdomains at any depth. Entries that are ICANN public suffixes, such as `co.uk`, never match the domains below them. Privately operated suffixes such as `github.io` or `blogspot.com` are ordinary domains, so their entries cover every site below them. |
-| `allowlistMode` | `"override"` (default) immediately allows a match, unless only the domain matches and the exact address is blocklisted. It continues checking on a miss. `"require"` rejects a miss and continues checking on a match. |
-| `allowedTlds`, `blockedTlds` | Arrays of top-level labels, such as `["com", "org"]`. |
-| `trustedProviders` | Built-in exact list by default. Use `false`, a replacement array, or `{ extend: [...] }`. |
-| `blockFreeProviders` | Enable the built-in free provider list, or pass `{ extend, exclude, source }`. Default off. |
-| `canonicalize` | Affects only comparison with exact addresses in your lists. `gmail.com` and `googlemail.com` count as one domain there, and `gmailDots` (default on) ignores dots on both. By default `+tag` is ignored on every domain for the blocklist, but only on Gmail for the allowlist, because elsewhere `user+x` can be someone else's mailbox. `plus: true` ignores tags everywhere, `false` nowhere, and an array exactly on those domains, for both lists. An entry written with a tag matches only that tag. |
-| `allowIP`, `allowLocalhost`, `rejectPlusAddressing` | Default off. The engine accepts Unicode DNS names through IDNA and enforces host syntax before URL conversion. |
-| `mx` | Opt in to DNS-over-HTTPS (Cloudflare, then Google). Configure `resolvers`, `timeoutMs`, `acceptImplicitMx`, `failureMode` and `cache: { maxEntries, positiveTtlMs, negativeTtlMs }`. DNS results are shared within a process or isolate, separately for each `cache.keyPrefix`, resolver list and cache settings. A null MX or NXDOMAIN rejects. With implicit MX enabled, an A/AAAA record can establish delivery. Transient errors default to allow. |
-| `customCheck` | Sync or async predicate receiving normalized email, domain, optional path and intent. Return true to allow. It may run at both HTTP and DB stages. |
+| Option                                              | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allowlist`, `blocklist`                            | Arrays of exact email addresses or domain names. Domain rules also match subdomains at any depth. Entries that are ICANN public suffixes, such as `co.uk`, never match the domains below them. Privately operated suffixes such as `github.io` or `blogspot.com` are ordinary domains, so their entries cover every site below them.                                                                                                                                                                       |
+| `allowlistMode`                                     | `"override"` (default) immediately allows a match, unless only the domain matches and the exact address is blocklisted. It continues checking on a miss. `"require"` rejects a miss and continues checking on a match.                                                                                                                                                                                                                                                                                     |
+| `allowedTlds`, `blockedTlds`                        | Arrays of top-level labels, such as `["com", "org"]`.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `trustedProviders`                                  | Built-in exact list by default. Use `false`, a replacement array, or `{ extend: [...] }`.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `blockFreeProviders`                                | Enable the built-in free provider list, or pass `{ extend, exclude, source }`. Default off.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `canonicalize`                                      | Affects only comparison with exact addresses in your lists. `gmail.com` and `googlemail.com` count as one domain there, and `gmailDots` (default on) ignores dots on both. By default `+tag` is ignored on every domain for the blocklist, but only on Gmail for the allowlist, because elsewhere `user+x` can be someone else's mailbox. `plus: true` ignores tags everywhere, `false` nowhere, and an array exactly on those domains, for both lists. An entry written with a tag matches only that tag. |
+| `allowIP`, `allowLocalhost`, `rejectPlusAddressing` | Default off. The engine accepts Unicode DNS names through IDNA and enforces host syntax before URL conversion.                                                                                                                                                                                                                                                                                                                                                                                             |
+| `mx`                                                | Opt in to DNS-over-HTTPS (Cloudflare, then Google). Configure `resolvers`, `timeoutMs`, `acceptImplicitMx`, `failureMode` and `cache: { maxEntries, positiveTtlMs, negativeTtlMs }`. DNS results are shared within a process or isolate, separately for each `cache.keyPrefix`, resolver list and cache settings. A null MX or NXDOMAIN rejects. With implicit MX enabled, an A/AAAA record can establish delivery. Transient errors default to allow.                                                     |
+| `customCheck`                                       | Sync or async predicate receiving normalized email, domain, optional path and intent. Return true to allow. It may run at both HTTP and DB stages.                                                                                                                                                                                                                                                                                                                                                         |
 
 ## Sources and refresh
 
@@ -148,37 +148,37 @@ Run `pnpm install --frozen-lockfile` and `pnpm bench` to build the package and r
 
 The deterministic lists produced a 13,278-byte exact filter for 1,024 domains and a 2,695,852-byte Bloom filter for 500,000 domains. Times below are means unless marked p99.
 
-| Operation | Apple M1 Pro | AMD EPYC |
-| --- | ---: | ---: |
-| Build exact filter (1,024 domains) | 0.550 ms | 0.930 ms |
-| Build Bloom filter (500,000 domains) | 914 ms | 895 ms |
-| Deserialize Bloom filter | 14.2 ms | 11.2 ms |
+| Operation                                       |  Apple M1 Pro |      AMD EPYC |
+| ----------------------------------------------- | ------------: | ------------: |
+| Build exact filter (1,024 domains)              |      0.550 ms |      0.930 ms |
+| Build Bloom filter (500,000 domains)            |        914 ms |        895 ms |
+| Deserialize Bloom filter                        |       14.2 ms |       11.2 ms |
 | Bloom lookup, present (8,192 lookups per batch) | 9.15 ms/batch | 5.22 ms/batch |
-| Bloom lookup, absent (8,192 lookups per batch) | 1.97 ms/batch | 2.29 ms/batch |
+| Bloom lookup, absent (8,192 lookups per batch)  | 1.97 ms/batch | 2.29 ms/batch |
 
 **Warm email checks per second.** Each `engine.check` call evaluates one precomputed email against a preloaded filter, with MX disabled.
 
-| Email domain | M1 Pro, 1,024 | EPYC, 1,024 | M1 Pro, 500,000 | EPYC, 500,000 |
-| --- | ---: | ---: | ---: | ---: |
-| Disposable domain | 277,557 | 152,588 | 198,917 | 113,667 |
-| Subdomain of a disposable domain | 206,270 | 132,955 | 138,771 | 81,061 |
-| Unlisted domain | 273,996 | 159,297 | 228,403 | 138,609 |
-| Subdomain of an allowlisted domain | 397,677 | 230,877 | 366,865 | 223,569 |
+| Email domain                       | M1 Pro, 1,024 | EPYC, 1,024 | M1 Pro, 500,000 | EPYC, 500,000 |
+| ---------------------------------- | ------------: | ----------: | --------------: | ------------: |
+| Disposable domain                  |       277,557 |     152,588 |         198,917 |       113,667 |
+| Subdomain of a disposable domain   |       206,270 |     132,955 |         138,771 |        81,061 |
+| Unlisted domain                    |       273,996 |     159,297 |         228,403 |       138,609 |
+| Subdomain of an allowlisted domain |       397,677 |     230,877 |         366,865 |       223,569 |
 
 **Better Auth signup rejection.** With the 500,000-domain filter, the benchmark calls the signup handler sequentially in-process and checks for HTTP 400 (`DISPOSABLE_EMAIL`). It uses an in-memory database adapter with rate limiting disabled. Timings exclude network latency.
 
-| Host | Mean | p99 | Requests/s |
-| --- | ---: | ---: | ---: |
-| Apple M1 Pro | 0.188 ms | 0.637 ms | 5,315 |
-| AMD EPYC | 0.530 ms | 1.388 ms | 1,888 |
+| Host         |     Mean |      p99 | Requests/s |
+| ------------ | -------: | -------: | ---------: |
+| Apple M1 Pro | 0.188 ms | 0.637 ms |      5,315 |
+| AMD EPYC     | 0.530 ms | 1.388 ms |      1,888 |
 
 ## Development and publishing
 
-Use Node 24+ and pnpm. Run `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:workers`, `pnpm build`, `pnpm test:package` and `pnpm test:size`. Run `scripts/smoke.mjs` with Node, Bun or Deno against the build.
+Use Node 24+ and pnpm. Run `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:workers`, `pnpm build`, `pnpm test:package` and `pnpm test:size`. `pnpm lint` also checks formatting, and `pnpm format` applies it. Run `scripts/smoke.mjs` with Node, Bun or Deno against the build.
 
 `pnpm build:filters` downloads the configured sources and Tranco top-1M, audits candidates using the bundled ICANN section of the PSL, and writes immutable binaries and a manifest under `filter-artifacts/`. `pnpm build:snapshot` verifies that manifest and regenerates the embedded standard snapshot. These build scripts use curl and unzip. Operators review top-ranked entries also present in upstream blocklists and can adjust `filters/overrides.json`. It currently excludes `it.com`, `za.com`, `msk.ru` and `pp.ua`, where unrelated owners register domains. To update the PSL, run `node scripts/update-psl.mjs` and change its revision link in `filters/NOTICE`.
 
-The filters workflow publishes only from `main`; on other branches it only builds and audits. After a change that creates a new artifact line, run it on `main` before releasing. It replaces the `filters` branch with a single parentless commit, so its history does not grow. It pushes new `.bin` files first, then the manifests. A superseded `.bin` file is kept for 14 days, as recorded in `retention.json`, for clients with a cached manifest. If the branch changes in the meantime, the push fails without overwriting it, and you need to rerun the whole workflow. Branch protection must allow the workflow to force-push to `filters`. The release workflow uses Changesets and npm provenance. Configure the repository and npm trusted publisher before releasing, and run the filters workflow before the first npm release. 
+The filters workflow publishes only from `main`; on other branches it only builds and audits. After a change that creates a new artifact line, run it on `main` before releasing. It replaces the `filters` branch with a single parentless commit, so its history does not grow. It pushes new `.bin` files first, then the manifests. A superseded `.bin` file is kept for 14 days, as recorded in `retention.json`, for clients with a cached manifest. If the branch changes in the meantime, the push fails without overwriting it, and you need to rerun the whole workflow. Branch protection must allow the workflow to force-push to `filters`. The release workflow uses Changesets and npm provenance. Configure the repository and npm trusted publisher before releasing, and run the filters workflow before the first npm release.
 
 ## License
 

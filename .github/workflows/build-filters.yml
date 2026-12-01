@@ -1,7 +1,7 @@
 name: Build disposable email filters
 on:
   schedule:
-    - cron: '35 2 * * *'
+    - cron: "35 2 * * *"
   workflow_dispatch:
 permissions:
   contents: write

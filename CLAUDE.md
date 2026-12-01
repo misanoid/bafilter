@@ -10,7 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm lint            # biome lint only
+pnpm lint            # biome lint + format check (no import sorting)
+pnpm format          # apply Biome formatting
 pnpm typecheck       # tsc over src, tests, scripts, *.config.ts
 pnpm test            # Node suite (tests/*.test.ts), ~12 s
 pnpm test:workers    # tests/workers/** inside workerd (vitest-pool-workers)
@@ -37,7 +38,7 @@ pnpm exec tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext
 
 `test-package/better-auth.mts` imports the package by name (resolved to `dist/`), and its `@ts-expect-error` lines pin the public type inference. Better Auth versions differ in observable behavior (e.g. the OAuth error redirect shape), so plugin changes must hold across the whole peer range, not just the pinned devDependency.
 
-Formatting is not enforced: only `biome lint` runs, and `biome format .` already reports existing files. Do not run `biome format --write` or `biome check --write` across the repo; match the file you are editing (2 spaces, 104 columns; a few files use tabs).
+Formatting is enforced by `pnpm lint` for TypeScript, JSON, YAML and Markdown alike (2 spaces, 104 columns), so run `pnpm format` after editing any of them. Both scripts pin `--config-path=biome.json`, because a `BIOME_CONFIG_PATH` in the environment otherwise replaces the repo config, including its `dist` exclusion and formatter settings. Pass the same flag when calling `biome` directly. Import sorting is deliberately off (`--assist-enabled=false`); a plain `biome check --write` would reorder imports in a dozen files.
 
 ## Architecture
 
