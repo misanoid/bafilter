@@ -1,0 +1,4 @@
+{
+  "include": [],
+  "exclude": ["it.com", "msk.ru", "pp.ua", "za.com"]
+}

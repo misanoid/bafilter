@@ -1,0 +1,74 @@
+{
+  "name": "@misanoid/bafilter",
+  "version": "0.1.0",
+  "description": "Configurable email policy and disposable domain filtering for Better Auth",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "packageManager": "pnpm@10.34.7",
+  "files": [
+    "dist",
+    "filters/NOTICE",
+    "filters/licenses",
+    "LICENSE",
+    "README.md",
+    "src/data/public-suffixes.ts",
+    "scripts/update-psl.mjs"
+  ],
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./client": {
+      "types": "./dist/client.d.mts",
+      "import": "./dist/client.mjs"
+    },
+    "./bloom": {
+      "types": "./dist/bloom/index.d.mts",
+      "import": "./dist/bloom/index.mjs"
+    },
+    "./build": {
+      "types": "./dist/build.d.mts",
+      "import": "./dist/build.mjs"
+    }
+  },
+  "bin": {
+    "bafilter": "./dist/cli.mjs"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "bench": "pnpm build && vitest bench --run tests/filter.bench.mjs",
+    "test": "vitest run",
+    "test:workers": "vitest run --config vitest.workers.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint .",
+    "test:package": "publint && attw --pack --profile esm-only",
+    "build:filters": "tsx scripts/build-filters.ts",
+    "build:snapshot": "tsx scripts/build-snapshot.ts",
+    "changeset": "changeset",
+    "release": "pnpm build:snapshot && pnpm build && pnpm test && pnpm test:size && changeset publish",
+    "test:size": "node scripts/check-size.mjs"
+  },
+  "peerDependencies": {
+    "better-auth": ">=1.6 <2"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.2",
+    "@biomejs/biome": "^2.4.0",
+    "@changesets/cli": "^2.29.0",
+    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "@types/node": "^24.0.0",
+    "better-auth": "1.7.29",
+    "publint": "^0.3.16",
+    "tsdown": "0.23.7",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misanoid/bafilter.git"
+  }
+}

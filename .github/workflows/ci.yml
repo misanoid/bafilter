@@ -1,0 +1,72 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:workers
+      - run: pnpm build
+      - run: pnpm test:package
+      - run: pnpm test:size
+      - uses: oven-sh/setup-bun@v2
+      - run: bun scripts/smoke.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno run -A --node-modules-dir=manual scripts/smoke.mjs
+
+  better-auth:
+    name: Better Auth ${{ matrix.peer }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        peer: ['1.6.0', 'latest-1.6', 'latest-1.7', 'beta-1.8']
+    env:
+      PEER: ${{ matrix.peer }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Resolve and verify the installed peer
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm view better-auth versions --json > "$RUNNER_TEMP/better-auth-versions.json"
+          version=$(node --input-type=commonjs - "$RUNNER_TEMP/better-auth-versions.json" <<'JS'
+          const versions = require(process.argv[2])
+          const pattern = {
+            '1.6.0': /^1\.6\.0$/,
+            'latest-1.6': /^1\.6\.\d+$/,
+            'latest-1.7': /^1\.7\.\d+$/,
+            'beta-1.8': /^1\.8\.\d+-beta\.\d+$/,
+          }[process.env.PEER]
+          const matches = versions.filter(v => pattern.test(v))
+          if (!matches.length) throw new Error('No Better Auth version for ' + process.env.PEER)
+          console.log(matches.sort((a,b) => a.localeCompare(b, 'en', {numeric:true})).at(-1))
+          JS
+          )
+          pnpm add --save-dev --save-exact "better-auth@$version"
+          node -e 'const actual = require("./node_modules/better-auth/package.json").version; console.log("Testing better-auth@" + actual); require("node:assert/strict").equal(actual, process.argv[1])' "$version"
+      - run: pnpm typecheck
+      - run: pnpm exec vitest run tests/better-auth.test.ts
+      - run: pnpm build
+      - name: Check the published server and client route types
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext test-package/better-auth.mts

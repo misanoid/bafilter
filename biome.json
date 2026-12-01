@@ -1,0 +1,23 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/node_modules",
+      "!src/data/public-suffixes.ts",
+      "!src/data/standard-snapshot.ts",
+      "!filter-artifacts",
+      "!artifacts"
+    ]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 104
+  }
+}

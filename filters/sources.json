@@ -1,0 +1,11 @@
+{
+  "sources": {
+    "community": { "url": "https://raw.githubusercontent.com/disposable-email-domains/disposable-email-domains/main/disposable_email_blocklist.conf", "license": "CC0-1.0" },
+    "disposable": { "url": "https://raw.githubusercontent.com/disposable/disposable-email-domains/master/domains.txt", "license": "MIT" },
+    "fakefilter": { "url": "https://raw.githubusercontent.com/7c/fakefilter/refs/heads/main/txt/data.txt", "license": "BSD-3-Clause" }
+  },
+  "presets": {
+    "standard": ["community"],
+    "strict": ["community", "disposable", "fakefilter"]
+  }
+}
