@@ -1,0 +1,16 @@
+{
+  "standard": {
+    "revision": 1,
+    "sha256": "87f79a586ae826d369a0af66129c7d8c351e3c96b5e4b9306e9a92206b23dd4c",
+    "size": 56780,
+    "count": 10520,
+    "builtAt": 1796162140346
+  },
+  "strict": {
+    "revision": 4,
+    "sha256": "06e1c476f06fb7439af76d1d07caad87ea2ebccb31ae9a808985db075f16451e",
+    "size": 590300,
+    "count": 109474,
+    "builtAt": 1796468789570
+  }
+}
