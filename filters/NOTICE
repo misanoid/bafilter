@@ -1,0 +1,18 @@
+standard — disposable-email-domains/disposable-email-domains, CC0 1.0 Universal.
+https://github.com/disposable-email-domains/disposable-email-domains
+strict additionally includes disposable/disposable-email-domains, MIT, © Andrei Simionescu and Stefan Meinecke (greenSec GmbH).
+https://github.com/disposable/disposable-email-domains
+strict additionally includes 7c/fakefilter, BSD 3-Clause, © 2022 7c.
+https://github.com/7c/fakefilter
+The original notices are in filters/licenses.
+
+Public Suffix List — Mozilla Public License 2.0. The generated lookup data in src/data/public-suffixes.ts keeps only the rules of the ICANN section and converts labels to ASCII; its header names the source revision. Source for this version:
+https://github.com/publicsuffix/list/blob/72bb6bca9c33c4e9f153402f7a0319d8a4fbc7a5/public_suffix_list.dat
+The update script is scripts/update-psl.mjs.
+
+Tranco is used as the audit corpus. The package does not include the ranking.
+Le Pochat et al., “Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation”, NDSS 2019, https://doi.org/10.14722/ndss.2019.23386 .
+The ranking combines sources with different terms, including Majestic, CrUX and Cloudflare Radar. See https://tranco-list.eu/ for attribution and component licenses.
+
+MurmurHash3 by Austin Appleby (public domain), https://github.com/aappleby/smhasher .
+xoshiro128** by David Blackman and Sebastiano Vigna (public domain/CC0), https://prng.di.unimi.it/xoshiro128starstar.c .
