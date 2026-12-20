@@ -2,6 +2,7 @@ const defaultMessages = {
   DISPOSABLE_EMAIL: "Disposable email addresses are not allowed.",
   INVALID_EMAIL_FORMAT: "Enter a valid email address.",
   PLUS_ADDRESSING_NOT_ALLOWED: "Email aliases using + are not allowed.",
+  EMAIL_LOCAL_PART_NOT_ALLOWED: "Use only letters A-Z and digits 0-9 before the @ sign.",
   EMAIL_NOT_ALLOWLISTED: "This email address is not on the allowlist.",
   BLOCKED_EMAIL: "This email address is not allowed.",
   BLOCKED_TLD: "This email domain suffix is not allowed.",

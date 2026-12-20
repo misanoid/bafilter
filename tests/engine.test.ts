@@ -361,3 +361,32 @@ it("uses the embedded standard artifact offline on the first check", async () =>
   expect(f.getStats()[0]).toMatchObject({ loadedFrom: "snapshot", available: true, kind: "bloom" });
   expect(fetcher).not.toHaveBeenCalled();
 });
+
+it("restricts the local part before list matching only when requested", async () => {
+  const filter = createEmailFilter({
+    sources: [],
+    localPart: { alphanumericOnly: true },
+    allowlist: ["alice@gmail.com", "example.org"],
+  });
+  for (const email of [
+    "a.lice@gmail.com",
+    "alice+1@googlemail.com",
+    "john_doe@example.org",
+    "john-doe@example.com",
+    "o'neil@company.example",
+  ]) {
+    expect(await filter.check(email)).toMatchObject({
+      allowed: false,
+      code: "EMAIL_LOCAL_PART_NOT_ALLOWED",
+      source: "localPart",
+    });
+  }
+  expect((await filter.check("Alice42@sub.company-name.org")).allowed).toBe(true);
+  expect((await filter.check("a..b@gmail.com")).code).toBe("INVALID_EMAIL_FORMAT");
+  expect((await filter.explain("a.b@gmail.com")).steps.at(-1)).toEqual({
+    step: "localPart",
+    result: "deny",
+  });
+  const ordinary = createEmailFilter({ sources: [] });
+  expect((await ordinary.check("a.b+tag@example.org")).allowed).toBe(true);
+});

@@ -22,6 +22,7 @@ export interface CheckContext {
 type Stage =
   | "syntax"
   | "plus"
+  | "localPart"
   | "allowlist"
   | "blocklist"
   | "tld"
@@ -51,6 +52,7 @@ export interface EngineOptions extends StoreOptions, AddressOptions {
   allowedTlds?: readonly string[];
   canonicalize?: Canonicalization;
   rejectPlusAddressing?: boolean;
+  localPart?: { alphanumericOnly?: boolean };
   trustedProviders?: boolean | readonly string[] | { extend: readonly string[] };
   blockFreeProviders?:
     | boolean
@@ -164,6 +166,10 @@ export function createEmailFilter(options: EngineOptions = {}) {
     if (options.rejectPlusAddressing && parsed.local.includes("+"))
       return deny("plus", "PLUS_ADDRESSING_NOT_ALLOWED");
     trace?.push({ step: "plus", result: options.rejectPlusAddressing ? "pass" : "disabled" });
+    if (options.localPart?.alphanumericOnly) {
+      if (!/^[a-z0-9]+$/.test(parsed.local)) return deny("localPart", "EMAIL_LOCAL_PART_NOT_ALLOWED");
+      trace?.push({ step: "localPart", result: "pass" });
+    }
     const candidates = domainCandidates(parsed.domain);
     const allowed = allow(parsed, candidates);
     const blocked = block(parsed, candidates);

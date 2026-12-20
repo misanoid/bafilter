@@ -1,6 +1,6 @@
 {
   "name": "@misanoid/bafilter",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Configurable email policy and disposable domain filtering for Better Auth",
   "license": "MIT",
   "type": "module",

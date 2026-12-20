@@ -739,3 +739,11 @@ describe("Better Auth email filter", () => {
     }
   });
 });
+
+it("returns the local part policy error before creating a user", async () => {
+  const { post, database } = instance({ localPart: { alphanumericOnly: true } });
+  const response = await post("/sign-up/email", { ...signup, email: "a.b@example.com" });
+  expect(response.status).toBe(400);
+  expect((await response.json()).code).toBe("EMAIL_LOCAL_PART_NOT_ALLOWED");
+  expect(database.user).toHaveLength(0);
+});
