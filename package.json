@@ -49,7 +49,7 @@
     "build:filters": "tsx scripts/build-filters.ts",
     "build:snapshot": "tsx scripts/build-snapshot.ts",
     "changeset": "changeset",
-    "release": "pnpm build:snapshot && pnpm build && pnpm test && pnpm test:size && changeset publish",
+    "release": "pnpm build:snapshot && pnpm build && pnpm test && pnpm test:size && env -u NPM_CONFIG_USERCONFIG -u npm_config_userconfig npm_config_loglevel=verbose changeset publish",
     "test:size": "node scripts/check-size.mjs"
   },
   "peerDependencies": {
