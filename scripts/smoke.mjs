@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { createEmailFilter, emailFilter } from "../dist/index.mjs";
+import { canonicalizeEmail, createEmailFilter, emailFilter } from "../dist/index.mjs";
 import { emailFilterClient } from "../dist/client.mjs";
 import { buildFilter } from "../dist/build.mjs";
 import { BloomFilter } from "../dist/bloom/index.mjs";
+assert.equal(canonicalizeEmail("U.ser+tag@googlemail.com"), "user@gmail.com");
 const bytes = buildFilter(["bad.example"]);
 const filter = createEmailFilter({
   sources: { type: "loader", key: "smoke", load: async () => bytes },

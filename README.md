@@ -78,6 +78,19 @@ This admits `alice@company.com`, `alice@eu.team.company.com`, and the listed con
 - `mx`: Opt in to DNS-over-HTTPS (Cloudflare, then Google). Configure `resolvers`, `timeoutMs`, `acceptImplicitMx`, `failureMode` and `cache: { maxEntries, positiveTtlMs, negativeTtlMs }`. DNS results are shared within a process or isolate, separately for each `cache.keyPrefix`, resolver list and cache settings. A null MX or NXDOMAIN rejects. With implicit MX (on by default), an A/AAAA record can establish delivery. Transient errors default to allow.
 - `customCheck`: Sync or async predicate receiving normalized email, domain, optional path and intent. Return true to allow. It may run at both HTTP and DB stages.
 
+## Duplicate detection
+
+Use `canonicalizeEmail(input, options?)` to build a comparison key. It returns `null` for invalid input, lowercases the address and converts internationalized domains to ASCII. By default it treats `googlemail.com` as `gmail.com` and ignores dots and plus tags on those two domains only. It accepts the same `gmailDots` and `plus` options as the allowlist.
+
+```ts
+import { canonicalizeEmail } from "@misanoid/bafilter";
+
+canonicalizeEmail("A.lice+news@googlemail.com"); // "alice@gmail.com"
+canonicalizeEmail("A.lice+news@example.com"); // "a.lice+news@example.com"
+```
+
+Store the original address for delivery. Enforce uniqueness on the comparison key in your database. The filter does not check existing accounts or merge users.
+
 ## Error codes
 
 Every refusal carries one of these codes, listed in check order. The set is exported as `EMAIL_FILTER_ERROR_CODES` and is available on the client as `client.$ERROR_CODES`.

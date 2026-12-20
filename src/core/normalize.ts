@@ -52,6 +52,12 @@ export function addressKeys(
   return tag && ignoreTag ? [key, `${mailbox}@${domain}`] : [key];
 }
 
+/** Comparison key for duplicate detection. Keep the submitted address for delivery. */
+export function canonicalizeEmail(input: unknown, options?: Canonicalization): string | null {
+  const address = parseEmail(input);
+  return address ? (addressKeys(address, "allowlist", options).at(-1) ?? null) : null;
+}
+
 export function domainCandidates(domain: string): string[] {
   if (!domain.includes(".") || domain.startsWith("[") || ipv4.test(domain)) return [domain];
   suffixes ??= new Set(publicSuffixRules.split("\n"));

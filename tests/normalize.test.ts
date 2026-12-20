@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { canonicalizeEmail } from "../src/index";
 import {
   addressKeys,
   type Canonicalization,
@@ -26,6 +27,19 @@ it("validates the original name before IDNA and keeps the address suitable for e
   expect(parseEmail("a..b@valid.example")).toBeNull();
   expect(normalizeDomain("[::1]", { allowIP: true })).toBe("[::1]");
   expect(normalizeDomain("localhost", { allowLocalhost: true })).toBe("localhost");
+});
+
+it("builds mailbox keys without applying blocklist defaults to other providers", () => {
+  for (const email of ["user@gmail.com", " U.Ser+tag@gmail.com ", "us.er@googlemail.com"])
+    expect(canonicalizeEmail(email)).toBe("user@gmail.com");
+  expect(canonicalizeEmail("U.Ser+tag@BÜCHER.de")).toBe("u.ser+tag@xn--bcher-kva.de");
+  expect(canonicalizeEmail("u.ser+tag@sub.gmail.com")).toBe("u.ser+tag@sub.gmail.com");
+  expect(canonicalizeEmail("+tag@gmail.com")).toBe("+tag@gmail.com");
+  expect(canonicalizeEmail("u.ser+tag@gmail.com", { gmailDots: false, plus: false })).toBe(
+    "u.ser+tag@gmail.com",
+  );
+  expect(canonicalizeEmail("bad..address@gmail.com")).toBeNull();
+  expect(canonicalizeEmail(null)).toBeNull();
 });
 
 function keys(email: string, list: "allowlist" | "blocklist", options?: Canonicalization) {

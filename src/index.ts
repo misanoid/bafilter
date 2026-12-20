@@ -12,5 +12,5 @@ export type {
 export { trustedProviders } from "./data/trusted-providers";
 export { freeProviders } from "./data/free-providers";
 export { presets } from "./core/presets";
-export type { AddressOptions, Canonicalization } from "./core/normalize";
+export { canonicalizeEmail, type AddressOptions, type Canonicalization } from "./core/normalize";
 export type { MxOptions } from "./core/doh-mx";
